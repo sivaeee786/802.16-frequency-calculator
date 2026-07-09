@@ -188,6 +188,7 @@
           <th>Carrier Indices</th>
           <th>Center Carrier</th>
           <th>Offset from DC</th>
+          <th>IF_FREQ_SHIFT</th>
           <th>Center Frequency</th>
         </tr>
       </thead>
@@ -223,7 +224,7 @@
     <div class="field">
       <label for="fs64">Sampling Rate</label>
       <div class="row">
-        <input type="number" id="fs64" value="168" step="any">
+        <input type="number" id="fs64" value="800" step="any">
         <select id="fs64Unit" style="flex:0 0 90px">
           <option value="1e6">MHz</option>
           <option value="1e3" selected>kHz</option>
@@ -303,6 +304,7 @@
           <th># Carriers</th>
           <th>Center Carrier</th>
           <th>Offset from DC</th>
+          <th>IF_FREQ_SHIFT</th>
           <th>Center Frequency</th>
         </tr>
       </thead>
@@ -530,7 +532,8 @@ function calculate128(){
 
   buildSubchannels128().forEach(sc => {
     const offsetCarriers = sc.center - 65;
-    const freqHz = Fc + offsetCarriers * df;
+    const freqDiff = offsetCarriers * df;
+    const freqHz = Fc + freqDiff;
     const side = sc.center < 65 ? 'left' : 'right';
     const sideLabel = sc.center < 65 ? 'below DC' : 'above DC';
 
@@ -540,6 +543,7 @@ function calculate128(){
       <td>${sc.first}&ndash;${sc.last}</td>
       <td>${sc.center}</td>
       <td>${offsetCarriers > 0 ? '+' : ''}${offsetCarriers} &times; &Delta;f</td>
+      <td>${freqDiff > 0 ? '+' : ''}${fmt(freqDiff/1e3)} kHz</td>
       <td>${fmt(freqHz/outDiv)} ${unitLabel(outDiv)}</td>
     `;
     tbody.appendChild(tr);
@@ -695,7 +699,8 @@ function calculate64(){
   groups.forEach(gr => {
     const center = centerOf(gr.carriers);
     const offset = center - 33;
-    const freqHz = Fc + offset * df;
+    const freqDiff = offset * df;
+    const freqHz = Fc + freqDiff;
     const containsDc = gr.carriers.includes(33);
     const side = center < 33 ? 'left' : (center > 33 ? 'right' : 'dc');
     const sideLabel = containsDc ? 'incl. DC' : (center < 33 ? 'below DC' : 'above DC');
@@ -708,6 +713,7 @@ function calculate64(){
       <td>${gr.carriers.length}</td>
       <td>${center}</td>
       <td>${offset > 0 ? '+' : ''}${offset} &times; &Delta;f</td>
+      <td>${freqDiff > 0 ? '+' : ''}${fmt(freqDiff/1e3)} kHz</td>
       <td>${fmt(freqHz/outDiv)} ${unitLabel(outDiv)}</td>
     `;
     tbody.appendChild(tr);
